@@ -1,5 +1,19 @@
 {
   "sections": {
+    "multipurpose_products": {
+      "type": "multipurpose-listing",
+      "settings": {
+        "content_type": "products",
+        "products_collection": "all",
+        "max_items": 8,
+        "desktop_columns": "4",
+        "card_style": "elevated",
+        "eyebrow": "Curated for you",
+        "heading": "Featured snowboards",
+        "subheading": "A considered selection from the store.",
+        "cta_text": "Explore all"
+      }
+    },
     "image_banner": {
       "type": "image-banner",
       "blocks": {
@@ -70,6 +84,7 @@
   },
   "order": [
     "image_banner",
-    "featured_collection"
+    "featured_collection",
+    "multipurpose_products"
   ]
 }

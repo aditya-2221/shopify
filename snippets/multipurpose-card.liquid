@@ -1,0 +1,103 @@
+{%- comment -%}
+  Card used by sections/multipurpose-listing.liquid for every content type.
+
+  Accepts:
+  - url, title            (required)
+  - image                 image object (optional; placeholder is rendered when blank)
+  - hover_image           optional second image revealed on hover (products)
+  - image_alt             alt text override (falls back to image.alt, then title)
+  - placeholder           name passed to placeholder_svg_tag
+  - eyebrow               small label above the title (vendor, "Collection", ...)
+  - date                  a date; rendered as a <time> element in place of eyebrow
+  - excerpt               short description (already stripped and truncated)
+  - note                  optional metafield line (product highlight)
+  - show_price            true to render the price block
+  - price, compare_at     prices in cents
+  - price_varies          true when variants have different prices ("From ...")
+  - badge, badge_style    badge text and 'sale' | 'sold'
+  - loading, sizes        image loading strategy and sizes attribute
+  - index                 position in the list (drives the staggered reveal)
+  - attrs                 block.shopify_attributes for theme-editor block selection
+{%- endcomment -%}
+
+{%- liquid
+  assign resolved_alt = image_alt | default: image.alt | default: title
+-%}
+
+<li class="mpl-card" data-mpl-card style="--mpl-i: {{ index | default: 0 }}" {{ attrs }}>
+  <article class="mpl-card__inner">
+    <div class="mpl-card__media">
+      {%- if image != blank -%}
+        {{
+          image
+          | image_url: width: 900
+          | image_tag:
+            widths: '300, 450, 600, 900',
+            sizes: sizes,
+            loading: loading,
+            alt: resolved_alt
+        }}
+        {%- if hover_image != blank -%}
+          {{
+            hover_image
+            | image_url: width: 900
+            | image_tag:
+              widths: '300, 450, 600, 900',
+              sizes: sizes,
+              loading: 'lazy',
+              alt: '',
+              class: 'mpl-card__img-hover'
+          }}
+        {%- endif -%}
+      {%- else -%}
+        {{ placeholder | default: 'image' | placeholder_svg_tag: 'mpl-placeholder' }}
+      {%- endif -%}
+
+      {%- if badge != blank -%}
+        <span class="mpl-card__badge mpl-card__badge--{{ badge_style | default: 'sale' }}">{{ badge }}</span>
+      {%- endif -%}
+
+      <span class="mpl-card__overlay-arrow" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" focusable="false" aria-hidden="true">
+          <path d="M6 14 14 6M7 6h7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </div>
+
+    <div class="mpl-card__info">
+      {%- if date != blank -%}
+        <span class="mpl-card__eyebrow">{{ date | time_tag: format: 'date' }}</span>
+      {%- elsif eyebrow != blank -%}
+        <span class="mpl-card__eyebrow">{{ eyebrow | escape }}</span>
+      {%- endif -%}
+
+      <h3 class="mpl-card__title">
+        {%- comment -%} Single link per card; its ::after covers the whole card so image and text share one tab stop. {%- endcomment -%}
+        <a href="{{ url }}" class="mpl-card__link">{{ title | escape }}</a>
+      </h3>
+
+      {%- if note != blank -%}
+        <p class="mpl-card__note">{{ note | escape }}</p>
+      {%- endif -%}
+
+      {%- if excerpt != blank -%}
+        <p class="mpl-card__excerpt">{{ excerpt | escape }}</p>
+      {%- endif -%}
+
+      {%- if show_price -%}
+        <div class="mpl-card__price">
+          {%- if price_varies -%}
+            <span class="mpl-card__from">{{ 'sections.multipurpose_listing.from' | t }}</span>
+          {%- endif -%}
+          <span class="mpl-card__price-now">{{ price | money }}</span>
+          {%- if compare_at > price -%}
+            <s class="mpl-card__price-was">
+              <span class="visually-hidden">{{ 'sections.multipurpose_listing.regular_price' | t }}</span>
+              {{ compare_at | money }}
+            </s>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </article>
+</li>
